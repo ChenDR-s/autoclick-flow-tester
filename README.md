@@ -1,33 +1,147 @@
-﻿# AutoClick Flow Tester
+# AutoClick Flow Tester
 
-本项目是一个 Windows 桌面自动化点击与截图的测试工具原型，提供流程图编辑、屏幕监控、自动执行与 HTML 报告。
+`AutoClick Flow Tester` 是一个面向 Windows 桌面程序的可视化自动化测试工具。  
+它提供流程图式操作编排、模板图像匹配点击、截图、脚本执行、条件判断和 HTML 报告输出，目标是让非开发人员也能通过拖拽和配置完成自动化流程。
 
-## 功能概览
-- 三块 UI：控制与节点、流程图、屏幕监控
-- 节点类型：开始、结束、元素出现、元素消失、接口请求、接口返回、单击、双击、截图、等待、执行脚本、判断条件
-- 运行后生成 HTML 报告与截图目录
+## 主要功能
 
-## 安装
+- 流程图编辑工作台
+- 节点池拖拽建图
+- `Next / True / False` 三种连线
+- `Alt` 快速连续创建 `Next` 连线
+- 模板匹配点击和坐标点击
+- 全屏或区域截图
+- 外部脚本/命令执行
+- 多条件判断与表达式组合
+- 运行进度高亮
+- HTML 测试报告输出
+- 单文件 `exe` 打包分发
+
+## 节点类型
+
+- `开始`：流程入口
+- `结束`：流程终点
+- `元素出现`：等待模板出现
+- `元素消失`：等待模板消失
+- `接口请求`：预留节点
+- `接口返回`：预留节点
+- `单击`：模板匹配或坐标点击
+- `双击`：模板匹配或坐标双击
+- `截图`：全屏或区域截图
+- `等待`：固定时长等待
+- `执行脚本`：运行外部命令并判定结果
+- `判断条件`：支持多条件组合与 `& | !` 表达式
+
+## 环境要求
+
+- Windows 10/11
+- Python 3.14
+- 多屏环境可用
+
+## 安装依赖
+
 ```powershell
+cd D:\AI_Project\Auto_click
 python -m venv .venv
 .\.venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-## 运行
+## 源码运行
+
 ```powershell
+cd D:\AI_Project\Auto_click
+.\.venv\Scripts\activate
 python app\main.py
 ```
 
-## 使用方式
-1. 选择节点类型并添加到流程图
-2. 长按 Alt 依次点击多个节点可快速创建 Next 连线
-3. True/False 连线仍使用“连接模式”选择连接类型
-4. 右键节点可删除/复制/折叠，右键连线可改类型或删除
-5. 按住空格拖拽画布，滚轮缩放视图，拖拽时按住 Shift 可临时关闭吸附
-6. 快捷键：Ctrl+S 保存、Ctrl+O 加载、Ctrl+F 查找节点、Ctrl+C/Ctrl+V 复制粘贴、Ctrl+D 复制节点、F2/双击重命名、F5 运行、Shift+F5 停止
-7. 点击界面上的 “?” 可打开使用教程
-8. 模板图支持“截取”按钮，框选屏幕区域自动生成模板
-9. 判断条件节点支持 C1/C2 表达式，使用 & | ! 和括号组合
-10. 选中节点后在左侧设置模板图、阈值、超时、坐标、等待时间或脚本参数
-11. 点击运行生成报告（保存在 `reports/时间戳/`）
+## exe 运行
+
+单文件版本：
+
+```text
+dist\AutoClickFlow.exe
+```
+
+目录版本：
+
+```text
+dist\AutoClickFlow\AutoClickFlow.exe
+```
+
+## 快速使用
+
+1. 从节点池拖拽节点到画布。
+2. 使用 `Alt + 鼠标左键` 依次点击节点，快速创建 `Next` 连线。
+3. 使用线池创建 `True / False` 连线。
+4. 选中节点后，在右侧 `节点属性` 面板中配置参数。
+5. 点击运行，查看日志、监控画面和高亮执行进度。
+6. 运行结束后在 `reports/` 下查看 HTML 报告。
+
+## 常用快捷键
+
+- `Ctrl + S`：保存流程
+- `Ctrl + O`：加载流程
+- `Ctrl + F`：查找节点
+- `Ctrl + C / Ctrl + V`：复制 / 粘贴节点
+- `Ctrl + D`：复制当前节点
+- `F5`：运行
+- `Shift + F5`：停止
+- `Esc`：取消当前连线状态
+- `空格拖动`：平移画布
+- `滚轮`：缩放画布
+
+## 报告输出
+
+运行完成后会生成 HTML 报告，包含：
+
+- 执行日志
+- 步骤列表
+- 截图
+- 执行耗时
+- 错误信息
+- 失败节点定位
+
+默认输出目录：
+
+```text
+reports\
+```
+
+## 打包
+
+单文件打包命令：
+
+```powershell
+cd D:\AI_Project\Auto_click
+.\.venv\Scripts\activate
+python -m PyInstaller -F -n AutoClickFlow --noconsole --clean -y --add-data "app\assets;app\assets" --add-data "app\data;app\data" --collect-all PySide6 --collect-all cv2 --collect-all pyautogui app\main.py
+```
+
+生成文件：
+
+```text
+dist\AutoClickFlow.exe
+```
+
+## 仓库说明
+
+建议提交到 GitHub 的内容：
+
+- 源代码
+- `README.md`
+- `requirements.txt`
+- `.gitignore`
+
+建议不要提交的内容：
+
+- `.venv/`
+- `dist/`
+- `build/`
+- 本地模板截图
+- 本地报告文件
+
+## 当前状态
+
+这是一个可运行的原型工具，已经覆盖流程图编辑、点击、截图、脚本执行、判断条件和报告输出等核心链路。  
+后续可以继续扩展接口节点、断言体系、流程复用和更完整的测试用例管理。
