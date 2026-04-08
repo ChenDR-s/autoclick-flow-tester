@@ -458,7 +458,27 @@ class FlowExecutor(QtCore.QThread):
                 return f"模板: {params.get('template_path','')}{suffix}"
             return f"坐标: ({params.get('click_x',0)}, {params.get('click_y',0)}){suffix}"
         if node.type == NodeType.ACTION_WAIT:
-            return f"等待: {params.get('wait_seconds',1.0)}s{suffix}"
+            total = float(params.get("wait_seconds", 1.0) or 0.0)
+            if total < 0:
+                total = 0.0
+            if total >= 3600.0:
+                h = int(total // 3600.0)
+                rem = total - h * 3600.0
+                m = int(rem // 60.0)
+                s = rem - m * 60.0
+                parts: list[str] = [f"{h}时"]
+                if m > 0:
+                    parts.append(f"{m}分")
+                if s > 0:
+                    parts.append(f"{s:g}秒")
+                return f"等待: {''.join(parts)}{suffix}"
+            if total >= 60.0:
+                m = int(total // 60.0)
+                s = total - m * 60.0
+                if s <= 0:
+                    return f"等待: {m}分{suffix}"
+                return f"等待: {m}分{s:g}秒{suffix}"
+            return f"等待: {total:g}秒{suffix}"
         if node.type == NodeType.ACTION_SCREENSHOT:
             return f"截图: {params.get('screenshot_mode','full')}{suffix}"
         if node.type == NodeType.ACTION_SCRIPT:

@@ -438,8 +438,27 @@ class NodeItem(QtWidgets.QGraphicsItem):
             if name:
                 return f"{name} / {threshold}"
         if self.node.type == NodeType.ACTION_WAIT:
-            seconds = params.get("wait_seconds", "")
-            return f"{seconds}s"
+            total = float(params.get("wait_seconds", 0.0) or 0.0)
+            if total < 0:
+                total = 0.0
+            if total >= 3600.0:
+                h = int(total // 3600.0)
+                rem = total - h * 3600.0
+                m = int(rem // 60.0)
+                s = rem - m * 60.0
+                parts: list[str] = [f"{h}时"]
+                if m > 0:
+                    parts.append(f"{m}分")
+                if s > 0:
+                    parts.append(f"{s:g}秒")
+                return "".join(parts) if len(parts) > 1 else f"{h}时"
+            if total >= 60.0:
+                m = int(total // 60.0)
+                s = total - m * 60.0
+                if s <= 0:
+                    return f"{m}分"
+                return f"{m}分{s:g}秒"
+            return f"{total:g}秒"
         if self.node.type == NodeType.ACTION_SCREENSHOT:
             label = params.get("screenshot_label", "")
             return f"{label}" if label else "screenshot"

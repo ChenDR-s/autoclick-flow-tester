@@ -352,10 +352,32 @@ class PropertyPanel(QtWidgets.QWidget):
         click_layout.addWidget(QtWidgets.QLabel("Y"))
         click_layout.addWidget(self.click_y)
 
+        self.wait_hours = QtWidgets.QSpinBox()
+        self.wait_hours.setRange(0, 24)
+        self.wait_hours.setSingleStep(1)
+        self.wait_hours.setValue(0)
+
+        self.wait_minutes = QtWidgets.QSpinBox()
+        self.wait_minutes.setRange(0, 59)
+        self.wait_minutes.setSingleStep(1)
+        self.wait_minutes.setValue(0)
+
         self.wait_seconds = QtWidgets.QDoubleSpinBox()
-        self.wait_seconds.setRange(0.1, 300.0)
+        self.wait_seconds.setRange(0.0, 59.9)
         self.wait_seconds.setSingleStep(0.5)
         self.wait_seconds.setValue(1.0)
+
+        wait_wrap = QtWidgets.QWidget()
+        wait_layout = QtWidgets.QHBoxLayout(wait_wrap)
+        wait_layout.setContentsMargins(0, 0, 0, 0)
+        wait_layout.addWidget(self.wait_hours)
+        wait_layout.addWidget(QtWidgets.QLabel("时"))
+        wait_layout.addSpacing(8)
+        wait_layout.addWidget(self.wait_minutes)
+        wait_layout.addWidget(QtWidgets.QLabel("分钟"))
+        wait_layout.addSpacing(8)
+        wait_layout.addWidget(self.wait_seconds)
+        wait_layout.addWidget(QtWidgets.QLabel("秒"))
 
         self.max_visits = QtWidgets.QSpinBox()
         self.max_visits.setRange(0, 9999)
@@ -412,7 +434,7 @@ class PropertyPanel(QtWidgets.QWidget):
         self._add_row(basic_form, "threshold", "阈值", self.threshold)
         self._add_row(basic_form, "timeout", "超时(秒)", self.timeout)
         self._add_row(basic_form, "click_coords", "点击坐标", click_wrap)
-        self._add_row(basic_form, "wait", "等待(秒)", self.wait_seconds)
+        self._add_row(basic_form, "wait", "等待", wait_wrap)
         self._add_row(basic_form, "max_visits", "最大进入次数", self.max_visits)
         self._add_row(basic_form, "template_preview", "模板预览", self.template_preview)
         basic_layout.addLayout(basic_form)
@@ -523,6 +545,8 @@ class PropertyPanel(QtWidgets.QWidget):
             self.timeout,
             self.click_x,
             self.click_y,
+            self.wait_hours,
+            self.wait_minutes,
             self.wait_seconds,
             self.max_visits,
             self.screenshot_label,
@@ -1197,7 +1221,9 @@ class PropertyPanel(QtWidgets.QWidget):
             self.timeout,
             self.click_x,
             self.click_y,
-        self.wait_seconds,
+            self.wait_hours,
+            self.wait_minutes,
+            self.wait_seconds,
         self.max_visits,
         self.screenshot_label,
         self.script_cmd,
@@ -1218,7 +1244,26 @@ class PropertyPanel(QtWidgets.QWidget):
         self.timeout.setValue(float(node.params.get("timeout", 10.0)))
         self.click_x.setValue(int(node.params.get("click_x", 0)))
         self.click_y.setValue(int(node.params.get("click_y", 0)))
-        self.wait_seconds.setValue(float(node.params.get("wait_seconds", 1.0)))
+        total_wait = float(node.params.get("wait_seconds", 1.0))
+        if total_wait < 0:
+            total_wait = 0.0
+        if total_wait > 86400.0:
+            total_wait = 86400.0
+        hours = int(total_wait // 3600.0)
+        minutes = int((total_wait - hours * 3600.0) // 60.0)
+        seconds = float(total_wait - hours * 3600.0 - minutes * 60.0)
+        if hours > 24:
+            hours = 24
+            minutes = 0
+            seconds = 0.0
+        if hours == 24:
+            minutes = 0
+            seconds = 0.0
+        if seconds >= 60.0:
+            seconds = 59.9
+        self.wait_hours.setValue(hours)
+        self.wait_minutes.setValue(minutes)
+        self.wait_seconds.setValue(seconds)
         self.max_visits.setValue(int(node.params.get("max_visits", 0)))
         self.screenshot_label.setText(node.params.get("screenshot_label", ""))
         self.script_cmd.setText(node.params.get("script_cmd", ""))
@@ -1278,6 +1323,8 @@ class PropertyPanel(QtWidgets.QWidget):
             self.timeout,
             self.click_x,
             self.click_y,
+            self.wait_hours,
+            self.wait_minutes,
             self.wait_seconds,
             self.max_visits,
             self.screenshot_label,
@@ -1324,7 +1371,16 @@ class PropertyPanel(QtWidgets.QWidget):
         self._node.params["timeout"] = float(self.timeout.value())
         self._node.params["click_x"] = int(self.click_x.value())
         self._node.params["click_y"] = int(self.click_y.value())
-        self._node.params["wait_seconds"] = float(self.wait_seconds.value())
+        total_wait = (
+            float(self.wait_hours.value()) * 3600.0
+            + float(self.wait_minutes.value()) * 60.0
+            + float(self.wait_seconds.value())
+        )
+        if total_wait > 86400.0:
+            total_wait = 86400.0
+        if total_wait < 0.0:
+            total_wait = 0.0
+        self._node.params["wait_seconds"] = total_wait
         self._node.params["max_visits"] = int(self.max_visits.value())
         self._node.params["screenshot_label"] = self.screenshot_label.text().strip()
         self._node.params["script_cmd"] = self.script_cmd.text().strip()
